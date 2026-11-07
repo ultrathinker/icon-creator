@@ -5,6 +5,13 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+## [1.0.4]
+
+### Changed
+- Housekeeping, no change in behaviour: the SVG check tests for each of its two animation elements with a pattern of
+  its own, the browser tests read and restore the settings of their fake browser by variable name, and the one test
+  of web addresses now checks only that the SVG namespace name is the only address in the scripts.
+
 ## [1.0.3]
 
 ### Changed

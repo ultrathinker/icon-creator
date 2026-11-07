@@ -48,19 +48,49 @@ function recordedPids(pidsFile) {
     .flatMap((line) => line.split(' ').map(Number));
 }
 
+// The settings that the fake browser and the fake tool read from the environment (see tests/fixtures). Every variable is
+// read and written by its own name.
+function readFakeSettings() {
+  return {
+    mode: process.env.FAKE_BROWSER_MODE,
+    pids: process.env.FAKE_BROWSER_PIDS,
+    seen: process.env.FAKE_BROWSER_SEEN,
+    swap: process.env.FAKE_BROWSER_SWAP,
+    swapText: process.env.FAKE_BROWSER_SWAP_TEXT,
+    toolSeen: process.env.FAKE_TOOL_SEEN,
+    toolSwap: process.env.FAKE_TOOL_SWAP,
+    toolSwapText: process.env.FAKE_TOOL_SWAP_TEXT,
+  };
+}
+
+function writeFakeSettings(settings) {
+  if (settings.mode === undefined) delete process.env.FAKE_BROWSER_MODE;
+  else process.env.FAKE_BROWSER_MODE = settings.mode;
+  if (settings.pids === undefined) delete process.env.FAKE_BROWSER_PIDS;
+  else process.env.FAKE_BROWSER_PIDS = settings.pids;
+  if (settings.seen === undefined) delete process.env.FAKE_BROWSER_SEEN;
+  else process.env.FAKE_BROWSER_SEEN = settings.seen;
+  if (settings.swap === undefined) delete process.env.FAKE_BROWSER_SWAP;
+  else process.env.FAKE_BROWSER_SWAP = settings.swap;
+  if (settings.swapText === undefined) delete process.env.FAKE_BROWSER_SWAP_TEXT;
+  else process.env.FAKE_BROWSER_SWAP_TEXT = settings.swapText;
+  if (settings.toolSeen === undefined) delete process.env.FAKE_TOOL_SEEN;
+  else process.env.FAKE_TOOL_SEEN = settings.toolSeen;
+  if (settings.toolSwap === undefined) delete process.env.FAKE_TOOL_SWAP;
+  else process.env.FAKE_TOOL_SWAP = settings.toolSwap;
+  if (settings.toolSwapText === undefined) delete process.env.FAKE_TOOL_SWAP_TEXT;
+  else process.env.FAKE_TOOL_SWAP_TEXT = settings.toolSwapText;
+}
+
 async function withFake(mode, body) {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'icon-creator-fake-'));
   const pidsFile = path.join(dir, 'pids.txt');
-  const before = { mode: process.env.FAKE_BROWSER_MODE, pids: process.env.FAKE_BROWSER_PIDS };
-  process.env.FAKE_BROWSER_MODE = mode;
-  process.env.FAKE_BROWSER_PIDS = pidsFile;
+  const before = readFakeSettings();
+  writeFakeSettings({ ...before, mode, pids: pidsFile });
   try {
     return await body({ dir, pidsFile });
   } finally {
-    for (const [key, value] of [['FAKE_BROWSER_MODE', before.mode], ['FAKE_BROWSER_PIDS', before.pids]]) {
-      if (value === undefined) delete process.env[key];
-      else process.env[key] = value;
-    }
+    writeFakeSettings(before);
     // Whatever a failing test left behind must not outlive it.
     for (const pid of recordedPids(pidsFile)) {
       try {
@@ -126,7 +156,7 @@ test('runBrowser reports a browser that cannot be started', async () => {
 
 test('the exit hook ends a browser that is still running when the program leaves', async () => {
   await withFake('linger', async ({ dir, pidsFile }) => {
-    const child = spawn(process.execPath, [LEAVER, FAKE, path.join(dir, 'never.png')], { stdio: 'ignore', env: process.env });
+    const child = spawn(process.execPath, [LEAVER, FAKE, path.join(dir, 'never.png')], { stdio: 'ignore' });
     const code = await new Promise((resolve) => child.on('close', resolve));
     assert.equal(code, 0);
     const pids = recordedPids(pidsFile);
@@ -199,15 +229,12 @@ const CHECKED_SVG = fs.readFileSync(path.join(here, 'fixtures', 'checked.svg'), 
 const SWAPPED_SVG = fs.readFileSync(path.join(here, 'fixtures', 'swapped.svg'), 'utf8');
 
 async function withEnv(values, body) {
-  const before = Object.fromEntries(Object.keys(values).map((key) => [key, process.env[key]]));
-  Object.assign(process.env, values);
+  const before = readFakeSettings();
+  writeFakeSettings({ ...before, ...values });
   try {
     return await body();
   } finally {
-    for (const [key, value] of Object.entries(before)) {
-      if (value === undefined) delete process.env[key];
-      else process.env[key] = value;
-    }
+    writeFakeSettings(before);
   }
 }
 
@@ -223,7 +250,7 @@ test('renderSvgPng shows the browser a private copy of the text it checked: a fi
     const user = path.join(dir, 'icon.svg');
     const seen = path.join(dir, 'seen.jsonl');
     fs.writeFileSync(user, CHECKED_SVG);
-    await withEnv({ FAKE_BROWSER_SEEN: seen, FAKE_BROWSER_SWAP: user, FAKE_BROWSER_SWAP_TEXT: SWAPPED_SVG }, () =>
+    await withEnv({ seen, swap: user, swapText: SWAPPED_SVG }, () =>
       renderSvgPng({ svgPath: user, size: 16, outPath: path.join(dir, 'icon-16.png'), renderer: fakeRenderer(), tempDir: dir }),
     );
     const [record] = seenBy(seen);
@@ -243,7 +270,7 @@ test('renderSvgPng shows a command-line renderer a private copy of the text it c
     const seen = path.join(dir, 'seen.jsonl');
     fs.writeFileSync(user, CHECKED_SVG);
     const renderer = { kind: 'cli', name: 'resvg', label: 'resvg', path: process.execPath };
-    await withEnv({ FAKE_TOOL_SEEN: seen, FAKE_TOOL_SWAP: user, FAKE_TOOL_SWAP_TEXT: SWAPPED_SVG }, () =>
+    await withEnv({ toolSeen: seen, toolSwap: user, toolSwapText: SWAPPED_SVG }, () =>
       renderSvgPng({ svgPath: user, size: 16, outPath: path.join(dir, 'icon-16.png'), renderer, tempDir: dir }),
     );
     const [record] = seenBy(seen);
@@ -265,7 +292,7 @@ test('decodeImageWithBrowser shows the browser a private copy of the bytes it wa
     const checked = Buffer.from('the bytes that were read and checked');
     fs.writeFileSync(user, checked);
     // The fake browser paints no verdict row, so the decode itself is refused; what matters is what it was shown.
-    await withEnv({ FAKE_BROWSER_SEEN: seen, FAKE_BROWSER_SWAP: user, FAKE_BROWSER_SWAP_TEXT: SWAPPED_SVG }, () =>
+    await withEnv({ seen, swap: user, swapText: SWAPPED_SVG }, () =>
       assert.rejects(
         decodeImageWithBrowser({ imagePath: user, bytes: checked, format: 'webp', width: 16, height: 16, renderer: fakeRenderer(), tempDir: dir }),
         /could not decode picture\.svg/,
@@ -285,7 +312,7 @@ test('decodeImageWithBrowser gives the private copy no suffix when the format is
     const user = path.join(dir, 'picture.svg');
     const seen = path.join(dir, 'seen.jsonl');
     fs.writeFileSync(user, 'x');
-    await withEnv({ FAKE_BROWSER_SEEN: seen }, () =>
+    await withEnv({ seen }, () =>
       assert.rejects(decodeImageWithBrowser({ imagePath: user, bytes: Buffer.from('x'), width: 16, height: 16, renderer: fakeRenderer(), tempDir: dir }), /could not decode/),
     );
     const [record] = seenBy(seen);

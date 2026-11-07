@@ -36,6 +36,9 @@ const FORBIDDEN_PATTERNS = [
 
 /** The attributes that hold an address, compared by local name: any case, any namespace prefix. */
 const REFERENCE_ATTRIBUTES = new Set(['href', 'src']);
+// The two SVG elements that can animate an attribute, each tested by its own pattern.
+const ANIMATE_ELEMENT = /^animate$/i;
+const SET_ELEMENT = /^set$/i;
 
 /**
  * Most problems one address check reports before it stops looking. The file is refused at the first of them; a file
@@ -205,7 +208,7 @@ function collectReferences(element, attributes, found) {
     if (REFERENCE_ATTRIBUTES.has(local)) found.references.push({ name: attribute, value });
     if (local === 'base' && attribute.includes(':') && !/^xmlns:/i.test(attribute)) found.rebased = true;
   }
-  if (/^(?:animate|set)$/i.test(element)) {
+  if (ANIMATE_ELEMENT.test(element) || SET_ELEMENT.test(element)) {
     for (const [attribute, value] of attributes) {
       const target = value.trim();
       if (localName(attribute) === 'attributename' && REFERENCE_ATTRIBUTES.has(localName(target)) && found.animated.length < MAX_PROBLEMS) {
