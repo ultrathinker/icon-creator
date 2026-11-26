@@ -243,3 +243,30 @@ with `sizes="48x48"`; `rel="icon"` for `/favicon.svg` with
   each type appears once.
 - Look at `icon-work/check-1.png` one last time if you changed anything after
   it.
+
+## Working in a cloud sandbox
+
+When you run in a sandbox with Python but without a browser or the user's
+files (ChatGPT on the web or on a phone):
+
+- **Inputs.** File mode and folder mode work on pictures the user uploads into
+  the conversation (up to 20 for folder mode; list them with numbers and get
+  the same confirmation as for a folder). There is no folder to read and no
+  location question: work in a new folder of the sandbox, for example
+  `icons/`.
+- **Check what the sandbox has** before the first picture: Python, Pillow, and
+  an SVG renderer (`cairosvg` or `resvg`). Never install anything there.
+- **Raster pictures:** everything with Pillow - the checks, the background
+  removal or the cut to a shape (an alpha mask: a rounded rectangle or a
+  circle drawn with `ImageDraw` at the master's size), every PNG size with
+  LANCZOS, and the `.ico` and `.icns` files written by hand as described above.
+- **SVG:** render only a clean copy (file mode) or a drawing you wrote yourself,
+  never the user's original, and only with the sandbox's own renderer at each
+  size. If there is no SVG renderer, draw mode cannot show its concepts: tell
+  the user, and offer to draw the icon directly with Pillow's drawing functions
+  at 1024 px by the same design rules (a raster master, so no SVG files in the
+  set), or to run the skill on their computer instead.
+- **Review sheets** are made with Pillow as one PNG, as described in "Review
+  sheets", and you look at them as usual.
+- **Delivery:** put all finished sets into one ZIP file and offer it for
+  download, with the list of files and the wiring lines.

@@ -1,43 +1,30 @@
 # Icon Creator
 
-A Claude Code plugin that turns a plain-language description, your own image
-file, or a folder of your pictures into a finished, cross-platform application
-icon set - reviewed at real sizes down to 16 px.
+A plugin for ChatGPT and Codex that turns a plain-language description, your own
+image file, or a set of your pictures into finished, cross-platform application
+icon sets - reviewed at real sizes down to 16 px.
 
-```
-/icon a timer app for focus sessions
-/icon C:\art\my-logo.png
-/icon C:\art\icon-ideas
-```
-
-## Install
-
-In Claude Code, install **Icon Creator** from the plugin directory (`/plugin`), or from this repository:
-
-    /plugin marketplace add ultrathinker/icon-creator
-    /plugin install icon-creator@icon-creator
+    Make an app icon set for a timer app for focus sessions
+    Make an icon set from C:\art\my-logo.png
+    Make icon sets for every picture in C:\art\icon-ideas
 
 ## Three ways in
 
-- **Draw mode** - Claude designs the icon as SVG from your description, from
-  the project in the current folder, or a random subject; one or several
-  different icons, optionally previews for your approval first, optionally one
-  helper agent per icon in parallel.
+- **Draw mode** - the assistant designs the icon as SVG from your description,
+  from the project in the current folder, or a random subject; one or several
+  different icons, optionally previews for your approval first.
 - **File mode** - one image you bring (PNG, JPEG, WebP, GIF, BMP or SVG)
   becomes one icon set.
-- **Folder mode** - a folder of your pictures, for example several ideas from
-  a designer or from an image tool you use: Claude takes the first 20 pictures
-  by name (never subfolders), shows you the list, changes it as you say ("keep
-  only the first 5", "drop 3 and 7") until you confirm, and builds a full icon
-  set for every picture on it, with contact sheets to compare them at 64, 32
-  and 16 px.
+- **Folder mode** - a folder of your pictures (or up to 20 uploaded pictures),
+  for example several ideas from a designer or from an image tool you use: the
+  assistant lists them, changes the list as you say ("keep only the first 5",
+  "drop 3 and 7") until you confirm, and builds a full icon set for every
+  picture on it, with contact sheets to compare them at 64, 32 and 16 px.
 
 For your own pictures you choose how each becomes an icon: automatic (a plain
 background is removed, a picture that fills its square is cut to a rounded
 square), rounded square, or circle. An SVG file is rewritten as a clean copy
 before anything is shown.
-
-Every icon gets the mandatory 16 px test before it is exported.
 
 ## What you get
 
@@ -49,38 +36,33 @@ Every icon gets the mandatory 16 px test before it is exported.
 | Linux | `linux/hicolor/<N>x<N>/apps/<name>.png` (11 sizes), `linux/scalable/apps/<name>.svg`, `linux/<name>.desktop` |
 | Web | `web/favicon.ico` (16/32/48), `web/favicon.svg`, `web/apple-touch-icon.png` (180), `web/icon-192.png`, `web/icon-512.png`, `web/icon-maskable-512.png`, `web/site.webmanifest`, `web/head.html` |
 
-A set made from a raster picture has no SVG files. Claude finishes with the
-wiring lines for your project type (.NET, Xcode, Linux, Electron, Tauri, Qt,
-Python GUIs, web).
+A set made from a raster picture has no SVG files. The assistant finishes with
+the wiring lines for your project type (.NET, Xcode, Linux, Electron, Tauri,
+Qt, Python GUIs, web).
 
 ## How it works
 
-The plugin contains instructions only - no scripts and no programs. Claude
-does the work with what your computer already has:
+The plugin contains instructions only - no scripts and no programs.
 
-- **Pictures:** a Chromium-based browser (Edge is part of Windows 10 and 11;
-  Chrome, Chromium or Brave also work), started without a window. Every icon
-  and picture is placed into a small wrapper SVG and shown in the browser's
-  image mode, where no script runs and nothing outside the file is loaded.
-- **Packing:** Python with Pillow if you have it, `sips` and `iconutil` on
-  macOS, otherwise a short script Claude writes in PowerShell or Python to put
-  the PNG files into the `.ico` and `.icns` containers.
+- **On your computer** (Codex, or the ChatGPT desktop app in a local thread):
+  pictures come from a Chromium-based browser already installed (Edge is part
+  of Windows 10 and 11; Chrome, Chromium or Brave also work), started without a
+  window. Every icon and picture is placed into a small wrapper SVG and shown in
+  the browser's image mode, where no script runs and nothing outside the file
+  is loaded. Packing uses Python with Pillow if you have it, `sips` and
+  `iconutil` on macOS, or a short script the assistant writes. The sets are
+  written into the folder you choose.
+- **In ChatGPT on the web or on a phone:** you upload your pictures, the
+  assistant works with Python and Pillow in ChatGPT's own sandbox, and you get
+  the finished sets as one ZIP file. Draw mode there needs an SVG renderer in
+  the sandbox; without one the assistant draws the icon directly as a picture.
 
-Removing a plain background from your own picture needs Pillow. If a tool is
-missing, Claude tells you what to install and asks first; it never installs
-anything on its own. Every command runs through Claude Code's normal permission
-prompts.
-
-## Earlier versions
-
-Versions up to 1.0.4 bundled Node scripts. They are kept unchanged in the `archive-1.0.4` branch and under their
-tags; they are no longer maintained.
+If a tool is missing on your computer, the assistant tells you what to install
+and asks first; it never installs anything on its own.
 
 ## Privacy
 
-Nothing leaves your computer: no network requests, no telemetry. The one
-exception is a missing tool (for example Pillow) that you agree to install. See
-[PRIVACY.md](PRIVACY.md).
+No telemetry, no network requests made by the plugin. See [PRIVACY.md](PRIVACY.md).
 
 ## License
 

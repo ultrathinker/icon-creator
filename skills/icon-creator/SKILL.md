@@ -1,6 +1,6 @@
 ---
 name: icon-creator
-description: Turn a plain-language app description, the user's own image file (PNG, JPEG, WebP, GIF, BMP, SVG) or a folder of the user's pictures into finished, cross-platform icon sets - design the icon as SVG, or prepare the user's pictures (one set for each picture of a folder, after the user confirms the list), review at real sizes down to 16 px, and export Windows .ico, macOS .icns, the Linux hicolor tree, web favicons and master files. Uses only programs already on the computer (a Chromium-based browser without a window, plus Python or the system's own tools for packing); the plugin itself contains no code.
+description: Turn a plain-language app description, the user's own image file (PNG, JPEG, WebP, GIF, BMP, SVG) or a folder of the user's pictures into finished, cross-platform icon sets - design the icon as SVG, or prepare the user's pictures (one set for each picture of a folder, after the user confirms the list), review at real sizes down to 16 px, and export Windows .ico, macOS .icns, the Linux hicolor tree, web favicons and master files. Uses only what is already there: on the user's computer a Chromium-based browser without a window plus Python or the system's own tools for packing, in a cloud sandbox Python with Pillow on uploaded pictures; the plugin itself contains no code.
 ---
 
 # Icon creator
@@ -70,6 +70,19 @@ this file. **Read it before the first picture you make.**
 
 ### 1. Check the machine
 
+**Where you run decides how you work.**
+
+- **On the user's computer** (Codex, the ChatGPT desktop app in a local thread,
+  or another agent that can run commands): use a browser for the pictures and
+  the packing tools below, and write the sets into the folder the user
+  chooses. Everything in this skill applies as written.
+- **In a cloud sandbox** (ChatGPT on the web or on a phone, where you can run
+  Python but have no browser and no access to the user's files): follow
+  "Working in a cloud sandbox" in `references/rendering.md`. The user uploads
+  the picture or pictures instead of naming a file or folder; there is no
+  location question; Python with Pillow does all the work; the finished sets
+  are offered as one ZIP file to download.
+
 Find out, in one go, what is there (see "Find the tools" in
 `references/rendering.md`):
 
@@ -84,30 +97,29 @@ user installs one; do not improvise another way.
 
 ### 2. Question 0: draw the icon, use one image file, or use a folder?
 
-Ask this ONE question alone, in its own `AskUserQuestion` call, before anything
-else (the tool adds a free-text "Other" choice by itself):
+Ask this ONE question alone, before anything else, with the options below
+(the user may always answer in their own words instead):
 
 **Should I draw the icon for you, use your own image file, or use a folder of
-your pictures?** (header `Mode`). Options: `Draw one for me` - "I design it as
+your pictures?**. Options: `Draw one for me` - "I design it as
 SVG.", `Use my image file` - "One picture becomes one icon set." and `Use a
 folder of pictures` - "Every picture you confirm becomes its own icon set."
-Put into the question text: "To use your own file or folder, choose Other and
-type its path."
+Put into the question text: "To use your own file or folder, just type its path."
 
 What the answer means:
 
 - `Use my image file` -> **file mode**.
 - `Use a folder of pictures` -> **folder mode**.
-- Text typed into "Other" that is a path: an existing image file -> file mode,
+- An answer in the user's own words that is a path: an existing image file -> file mode,
   an existing folder -> folder mode, with that path. If it looks like a path (a
   drive letter, a slash or backslash, or an image extension) but nothing exists
   there, say so and ask for the path again; do not guess.
-- `Draw one for me`, or text typed into "Other" that describes an icon ->
+- `Draw one for me`, or an answer in the user's own words that describes an icon ->
   **draw mode**; a typed description answers the "Which icon" question there.
 
-**Skip question 0** when the command argument or the user's message already
+**Skip question 0** when the user's request already
 decides it: a path to an existing image file -> file mode; a path to an existing
-folder -> folder mode; a description of an icon -> draw mode. An argument that
+folder -> folder mode; a description of an icon -> draw mode. A request that
 looks like a path where nothing exists is a mistyped path, never a description:
 say so and ask for the path again.
 
@@ -115,31 +127,25 @@ say so and ask for the path again.
 
 ### D1. Ask the four intake questions (and a fifth when N is 2 or more)
 
-Ask these four questions in ONE `AskUserQuestion` call. Skip a question the user
-already answered in the request or the command argument, and ask only the rest:
+Ask these four questions together, in one message. Skip a question the user
+already answered in the request, and ask only the rest:
 
-1. **Which icon should I create?** (header `Icon`). Options: `From this
+1. **Which icon should I create?**. Options: `From this
    project` (design it from the project in the current folder) and `Random icon`
    (you pick the subject). Put into the question text: "To describe the icon
-   yourself, choose Other and type the description."
-2. **Where should the folder with the icon set go?** (header `Location`).
+   yourself, just type the description."
+2. **Where should the folder with the icon set go?**.
    Options: `Current folder` (a folder named `icons` is created here) and `A
    different folder` (you then ask for the path in a plain message). Put into
-   the question text: "Or choose Other and type the path right here."
-3. **How many different icons should I create?** (header `How many`). Options:
+   the question text: "Or just type the path right here."
+3. **How many different icons should I create?**. Options:
    `1`, `2`, `3`, `4`. Put into the question text: "For any other number,
-   choose Other and type it." Accept up to 8.
-4. **Show the icons for approval first?** (header `Approval`). Options: `Make
+   just type it." Accept up to 8.
+4. **Show the icons for approval first?**. Options: `Make
    the full set right away (Recommended)` and `Show me the icons first`
    (previews only; the full set is built after the user approves).
 
-**Only when the answer to "How many" is 2 or more**, ask a fifth question in a
-SECOND call: **How should I make the different icons?** (header `Method`).
-Options: `One by one in this conversation (Recommended)` - "Simpler and cheaper
-in tokens: I design the icons myself, one after another." - and `In parallel,
-one subagent per icon` - "Faster, but uses more tokens: one helper per icon
-works at the same time, and I check every result myself." Skip it when the user
-already said how.
+Make the icons one after another.
 
 What the answers mean:
 
@@ -164,8 +170,6 @@ name, for example `My App`. Everything else (palette, container shape, monogram
 or not) you decide yourself: state the choices in one line and do not ask.
 
 ### D2. Draw the concepts as SVG files
-
-(If the user chose parallel mode, skip D2 to D6 and follow "Parallel mode".)
 
 Write each concept to `<root>/icon-work/` as `concept-a.svg`, `concept-b.svg`,
 ... Each concept is one standalone `.svg` file.
@@ -241,36 +245,13 @@ Build the set into an empty folder `<root>/<name>/` (several icons:
 every PNG has its size, the `.ico` and `.icns` open). Keep the list of files you
 wrote for the summary.
 
-### Parallel mode: one subagent per icon
-
-Only when the user chose it (draw mode, 2 to 8 icons). Icon k works in
-`<root>/icon-work/<k>/` and its set goes to `<root>/<name>-<k>/`.
-
-1. **Decide the motifs yourself first**: N clearly different motifs, one line
-   each, so the helpers cannot converge on the same idea. Tell the user the list.
-2. **Start ONE subagent per icon, all in the same message** (agent type
-   `icon-creator:icon-designer`). Each prompt contains: the app description and
-   your style choices; THAT agent's motif and number `k`, with "other agents draw
-   different motifs; do not change yours"; `root`, `name`, `title`; the mode
-   (`preview` or `full`); the full path of this skill's `references` folder; the
-   browser and packing tools you found in step 1; and the rule that it writes
-   only inside `<root>/icon-work/<k>/` and, in `full` mode, `<root>/<name>-<k>/`.
-3. **Preview mode:** each agent stops at `<root>/icon-work/<k>/preview.png`.
-   Copy the previews to `<root>/preview/icon-<k>.png`, make one combined sheet,
-   read it, and ask the user as in D3. Then start one new agent per approved
-   icon with mode `full`.
-4. **Check what came back yourself - never trust a report alone**: open every
-   icon's `check-1.png` and master PNG, and list its set folder. Fix a failed or
-   missing icon yourself (D2 to D6 for that icon).
-
 ## Preparing a picture (file mode and folder mode)
 
 **Check the file** before decoding it: a regular file, not a link, at most
 25 MB; the format from its first bytes, not its extension (PNG, JPEG, WebP,
 GIF - first frame, BMP, SVG); for a raster picture at most 8192 px on a side.
 
-**The shape**, asked ONCE per task in one `AskUserQuestion` call (header
-`Shape`): **How should each picture become an icon?** Options: `Automatic
+**The shape**, asked ONCE per task as one question: **How should each picture become an icon?** Options: `Automatic
 (Recommended)` - "Transparent corners stay as they are; a plain background is
 removed; a picture that fills its whole square is cut to a rounded square.",
 `Rounded square` and `Circle`. With `Rounded square` or `Circle` the picture is
@@ -312,12 +293,12 @@ kept, or cut to a shape, and why; more than three quarters made transparent
 Exactly ONE icon set, right away. Do not ask how many icons and do not ask for
 approval first. You still look at the result and run the 16 px test.
 
-**F1. Get the path** from question 0, the command argument or the user's
+**F1. Get the path** from question 0 or the user's
 message; otherwise ask for it. Read nothing else.
 
-**F2. Ask the location question** (as question 2 of D1, header `Location`)
-together with the shape question (only for a raster picture) in ONE
-`AskUserQuestion` call. `<name>` is the app name when you know it, otherwise the
+**F2. Ask the location question** (as question 2 of D1) together with the
+shape question (only for a raster picture), in one message. `<name>` is the
+app name when you know it, otherwise the
 file's base name, lower-cased, with every character other than letters, digits,
 `-` and `_` turned into `-`; say which you chose.
 
@@ -332,7 +313,7 @@ rounds.
 
 **F5. The 16 px test** as in D5. A raster picture cannot get a small variant; a
 clean SVG copy can. If the 16 px row is mush, tell the user plainly and offer
-exactly these options in one `AskUserQuestion` call (header `16 px`): `Accept it
+exactly these options as one question: `Accept it
 as it is`, `I will supply a simpler image`, `Draw one for me instead`.
 
 **F6. Export the set** into `<root>/<name>/` as in D6. A raster master gives NO
@@ -342,7 +323,7 @@ SVG copy gives every file.
 
 ## Folder mode: an icon set for every picture of a folder
 
-**G1. Get the folder** from question 0, the argument or the message. Look only
+**G1. Get the folder** from question 0 or the user's request. Look only
 at the folder's own files - never its subfolders, and say so. Pictures are PNG,
 JPEG, WebP, GIF, BMP and SVG files (format from the first bytes); skip links,
 files over 25 MB, files whose names start with a dot, and everything that is
@@ -351,10 +332,9 @@ not a picture.
 **G2. Confirm the list with the user.** Sort the pictures by name and take the
 first 20. Show them as a numbered list (number, file name, format and size in
 pixels), say how many pictures the folder holds in all and how many were left
-out (and that subfolders are not looked at). Then ask in one `AskUserQuestion`
-call (header `Pictures`): **I will make an icon set for each of these N
+out (and that subfolders are not looked at). Then ask as one question: **I will make an icon set for each of these N
 pictures. Is this list right?** Options: `Yes, use these N` and `Change the
-list`. Put into the question text: "Or choose Other and say what to change,
+list`. Put into the question text: "Or just say what to change,
 for example 'keep only the first 5' or 'drop 3 and 7'."
 
 If the user wants changes, apply exactly what they say (keep or drop by number
@@ -365,8 +345,7 @@ not clear (which "good ones"?), ask instead of guessing. Go on only after
 later step uses exactly that list - never look at the folder again, never fill
 up to 20 again, never take a picture the user did not confirm.
 
-**G3. Ask the location question** and the shape question in ONE
-`AskUserQuestion` call (as in F2). Each picture's set goes to
+**G3. Ask the location question** and the shape question together, in one message (as in F2). Each picture's set goes to
 `<root>/<picture-name>/`, where `<picture-name>` is the file's base name made
 safe as in F2; if two pictures give the same name, add `-2`, `-3`.
 
@@ -427,7 +406,8 @@ the user may delete it (and `preview/`) once the sets are in place.
 ## What this plugin never does
 
 It contains no code and runs nothing on its own: every command is one you run
-with the tools described above, through the normal permission prompts. It makes
+with the tools described above, with the user's approval wherever the
+environment asks for it. It makes
 no network requests and installs nothing unless the user agrees. It reads only
 the files named above, never changes the user's pictures, writes only under
 `<root>`, and never opens an SVG except through the image-mode wrapper.
