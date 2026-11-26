@@ -1,8 +1,8 @@
 {
   "name": "icon-creator",
   "displayName": "Icon Creator",
-  "version": "1.0.4",
-  "description": "Turn a plain-language app description, your own image file, or a folder of your pictures into a finished cross-platform icon set: reviewed at real sizes, candidates compared side by side at 64/32/16 px, exported as Windows .ico, macOS .icns, the Linux hicolor tree, web favicons and master files.",
+  "version": "2.0.0",
+  "description": "Turn a plain-language app description, your own image file, or a folder of your pictures (one set for each picture you confirm) into finished cross-platform icon sets: reviewed at real sizes down to 16 px and exported as Windows .ico, macOS .icns, the Linux hicolor tree, web favicons and master files. Instructions only, no bundled code: it uses the browser and tools already on your computer.",
   "author": {
     "name": "ultrathinker"
   },

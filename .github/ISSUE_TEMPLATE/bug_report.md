@@ -4,12 +4,12 @@ about: Something does not work as the README says
 labels: bug
 ---
 
-**What did you do?** The exact request or command (for example `/icon ...` or `node scripts/icons.mjs ...`).
+**What did you do?** The exact request or command (for example `/icon ...`).
 
 **What happened, and what did you expect?**
 
-**Your setup:** operating system, Node version (`node --version`), which browser `node scripts/icons.mjs doctor` reports.
+**Your setup:** operating system, Claude Code version, the model you used, and the browser and packing tools Claude said it would use (its first message names them).
 
-**Output of `doctor`, and any warning the tool printed:**
+**What Claude said when it went wrong:**
 
 Please do not attach images or files you do not want to be public.
