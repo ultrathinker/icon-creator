@@ -76,7 +76,19 @@ this file. **Read it before the first picture you make.**
   or another agent that can run commands): use a browser for the pictures and
   the packing tools below, and write the sets into the folder the user
   chooses. Everything in this skill applies as written.
-- **In a cloud sandbox** (ChatGPT on the web or on a phone, where you can run
+- **With the Icon Creator tools** (`make_icon_set` and
+  `make_icon_sets_from_pictures`, available in ChatGPT through this plugin):
+  use them, and do not render or pack anything yourself. Draw mode: design
+  the SVG by the rules below (D1, D2), then call `make_icon_set` with it, the
+  name and the title; if it returns problems, fix the drawing and call it
+  again. The card it opens shows the sheet at 256 to 16 px and lets the user
+  download the ZIP; look at the sheet when the tool returns it, apply the
+  16 px test (D5) and send a better drawing if needed. File and folder mode:
+  call `make_icon_sets_from_pictures`; the card lets the user pick up to 20
+  pictures on their device, confirm the list and the shape, and builds one
+  set per picture in their browser. Ask no location question; say where the
+  ZIP is when the user has it.
+- **In a cloud sandbox without those tools** (where you can run
   Python but have no browser and no access to the user's files): follow
   "Working in a cloud sandbox" in `references/rendering.md`. The user uploads
   the picture or pictures instead of naming a file or folder; there is no
@@ -407,7 +419,8 @@ the user may delete it (and `preview/`) once the sets are in place.
 
 It contains no code and runs nothing on its own: every command is one you run
 with the tools described above, with the user's approval wherever the
-environment asks for it. It makes
-no network requests and installs nothing unless the user agrees. It reads only
+environment asks for it. It sends nothing over the network except the icon
+drawing to the Icon Creator tools when they are used, and installs nothing
+unless the user agrees. It never sends the user's pictures anywhere. It reads only
 the files named above, never changes the user's pictures, writes only under
 `<root>`, and never opens an SVG except through the image-mode wrapper.

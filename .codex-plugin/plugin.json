@@ -1,6 +1,6 @@
 {
   "name": "icon-creator",
-  "version": "2.0.0",
+  "version": "2.1.0",
   "description": "Turn a plain-language app description, your own image file, or a set of your pictures into finished cross-platform icon sets, reviewed at real sizes down to 16 px: Windows .ico, macOS .icns, the Linux hicolor tree, web favicons and master files.",
   "author": {
     "name": "ultrathinker",
@@ -10,7 +10,7 @@
   "interface": {
     "displayName": "Icon Creator",
     "shortDescription": "App icon sets from any picture",
-    "longDescription": "Icon Creator makes complete application icon sets. Describe your app and the assistant designs the icon as SVG, or give it one picture, or a folder of pictures (up to 20, one set for each after you confirm the list). Every icon is checked at real sizes down to 16 px and exported as a Windows .ico, a macOS .icns, the Linux hicolor tree with a .desktop file, web favicons with a manifest and head tags, and the master PNG (plus SVG for vector icons). On your computer it uses the browser and tools you already have; in ChatGPT it works on uploaded pictures and gives you the sets as a ZIP file. The plugin contains instructions only, no code, and sends nothing anywhere.",
+    "longDescription": "Icon Creator makes complete application icon sets. Describe your app and the assistant designs the icon, or bring one picture or up to 20 pictures (one set for each, after you confirm the list). Every icon is checked at real sizes down to 16 px and exported as a Windows .ico, a macOS .icns, the Linux hicolor tree with a .desktop file, web favicons with a manifest and head tags, and the master PNG (plus SVG for vector icons). In ChatGPT a card in the chat shows the icon at every size and builds the sets in your own browser: your pictures never leave your device, and you get one ZIP file. On your computer (Codex) it can also work with the browser and tools you already have.",
     "developerName": "ultrathinker",
     "category": "Creativity",
     "capabilities": [
@@ -23,6 +23,8 @@
     "defaultPrompt": "Make an app icon set for my app",
     "brandColor": "#312E81",
     "composerIcon": "./assets/icon.svg",
-    "logo": "./assets/icon.svg"
-  }
+    "logo": "./assets/icon.svg",
+    "termsOfServiceURL": "https://github.com/ultrathinker/icon-creator/blob/openai/TERMS.md"
+  },
+  "mcpServers": "./.mcp.json"
 }

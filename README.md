@@ -52,17 +52,18 @@ The plugin contains instructions only - no scripts and no programs.
   is loaded. Packing uses Python with Pillow if you have it, `sips` and
   `iconutil` on macOS, or a short script the assistant writes. The sets are
   written into the folder you choose.
-- **In ChatGPT on the web or on a phone:** you upload your pictures, the
-  assistant works with Python and Pillow in ChatGPT's own sandbox, and you get
-  the finished sets as one ZIP file. Draw mode there needs an SVG renderer in
-  the sandbox; without one the assistant draws the icon directly as a picture.
+- **In ChatGPT (web, desktop, phone):** a card in the chat shows the icon at
+  every size and builds the sets in your own browser; you pick your pictures in
+  the card, they never leave your device, and you get one ZIP file. The
+  assistant's icon drawing passes through the plugin's tool at
+  icon-creator.appshub.net, which only checks it and hands it to the card.
 
 If a tool is missing on your computer, the assistant tells you what to install
 and asks first; it never installs anything on its own.
 
 ## Privacy
 
-No telemetry, no network requests made by the plugin. See [PRIVACY.md](PRIVACY.md).
+No telemetry, no accounts, and your pictures stay on your device. See [PRIVACY.md](PRIVACY.md) and [TERMS.md](TERMS.md).
 
 ## License
 

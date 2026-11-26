@@ -14,3 +14,11 @@ First release for ChatGPT and Codex.
   copy. A user's SVG is rewritten as a clean copy before anything is shown.
 - Three modes: draw, one image file, and a folder (or up to 20 uploaded pictures) with a confirmed list and one full
   icon set per picture. For the user's own pictures: automatic, rounded square or circle.
+
+## [2.1.0]
+
+- In ChatGPT the plugin uses its MCP server at icon-creator.appshub.net: the tool `make_icon_set` takes the
+  assistant's icon drawing and opens a card that shows it at every size and builds the full set in the user's own
+  browser; `make_icon_sets_from_pictures` opens a card where the user picks up to 20 pictures on their device and gets
+  one set per picture. The user's pictures never reach the server; the finished ZIP is made in the browser.
+- Added TERMS.md.
