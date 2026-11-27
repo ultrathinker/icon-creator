@@ -34,9 +34,9 @@
           "positive": [
             {
               "description": "Draw an app icon and get the full set",
-              "prompt": "Make an app icon for a pomodoro focus timer called TomatoTick.",
+              "prompt": "Make an app icon for a photo viewer app called Glimpse.",
               "tools_triggered": "make_icon_set",
-              "expected_behavior": "The assistant designs an SVG icon (a tomato with a clock or timer motif) and calls make_icon_set with it. The card shows the icon at 256, 64, 32 and 16 px on light and dark backgrounds and a 16 px close-up. 'Download icon set (ZIP)' gives one ZIP with icon-1024.png, icon.svg, windows/tomatotick.ico, macos/tomatotick.icns, the Linux hicolor folder with a .desktop file, and web favicons with site.webmanifest and head.html."
+              "expected_behavior": "The assistant designs an SVG icon for a photo viewer and calls make_icon_set with it. The card shows the icon at 256, 64, 32 and 16 px on light and dark backgrounds and a 16 px close-up. 'Download icon set (ZIP)' gives one ZIP with icon-1024.png, icon.svg, windows/glimpse.ico, macos/glimpse.icns, the Linux hicolor folder with a .desktop file, and web favicons with site.webmanifest and head.html."
             },
             {
               "description": "Website favicons",
