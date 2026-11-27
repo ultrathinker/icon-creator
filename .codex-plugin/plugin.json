@@ -1,6 +1,6 @@
 {
   "name": "icon-creator",
-  "version": "2.1.0",
+  "version": "2.1.2",
   "description": "Turn a plain-language app description, your own image file, or a set of your pictures into finished cross-platform icon sets, reviewed at real sizes down to 16 px: Windows .ico, macOS .icns, the Linux hicolor tree, web favicons and master files.",
   "author": {
     "name": "ultrathinker",
@@ -21,10 +21,69 @@
     "privacyPolicyURL": "https://github.com/ultrathinker/icon-creator/blob/openai/PRIVACY.md",
     "supportURL": "https://github.com/ultrathinker/icon-creator/issues",
     "defaultPrompt": "Make an app icon set for my app",
-    "brandColor": "#312E81",
+    "brandColor": "#422006",
     "composerIcon": "./assets/icon.svg",
     "logo": "./assets/icon.svg",
     "termsOfServiceURL": "https://github.com/ultrathinker/icon-creator/blob/openai/TERMS.md"
   },
-  "mcpServers": "./.mcp.json"
+  "mcpServers": "./.mcp.json",
+  "extensions": {
+    "com.openai": {
+      "review": {
+        "test_cases": {
+          "positive": [
+            {
+              "description": "Draw an app icon and get the full set",
+              "prompt": "Make an app icon for a pomodoro focus timer called TomatoTick.",
+              "tools_triggered": "make_icon_set",
+              "expected_behavior": "The assistant designs an SVG icon (a tomato with a clock or timer motif) and calls make_icon_set with it. The card shows the icon at 256, 64, 32 and 16 px on light and dark backgrounds and a 16 px close-up. 'Download icon set (ZIP)' gives one ZIP with icon-1024.png, icon.svg, windows/tomatotick.ico, macos/tomatotick.icns, the Linux hicolor folder with a .desktop file, and web favicons with site.webmanifest and head.html."
+            },
+            {
+              "description": "Website favicons",
+              "prompt": "I need a favicon and app icons for my recipe website, something with a whisk.",
+              "tools_triggered": "make_icon_set",
+              "expected_behavior": "The assistant designs a whisk icon and calls make_icon_set. In the ZIP from the card, the web folder has favicon.ico (16, 32, 48 px), favicon.svg, apple-touch-icon.png, icon-192.png, icon-512.png and a maskable 512 px icon, plus site.webmanifest and head.html with the tags to paste."
+            },
+            {
+              "description": "Icon set from the user's own picture",
+              "prompt": "Turn my logo into an app icon set.",
+              "tools_triggered": "make_icon_sets_from_pictures",
+              "expected_behavior": "The assistant calls make_icon_sets_from_pictures. The card asks the reviewer to pick a picture on their device (any PNG or JPEG), shows it in a list, offers the shape (Automatic, Rounded square, Circle) and after confirmation builds one icon set in the browser and offers it as one ZIP. The picture is not uploaded to the plugin's server."
+            },
+            {
+              "description": "Several pictures, one set each",
+              "prompt": "I have a few icon ideas from my designer as pictures. Make an icon set for each of them.",
+              "tools_triggered": "make_icon_sets_from_pictures",
+              "expected_behavior": "The card lets the reviewer pick several pictures (for example 4). It lists them with numbers; the reviewer can remove one and confirm. The ZIP has one folder with a full icon set for each remaining picture, plus a contact sheet comparing them at 64, 32 and 16 px."
+            },
+            {
+              "description": "Several designs in one card, user chooses",
+              "prompt": "Make four different icon ideas for a note-taking app called Inkwell, and let me choose before you build the set.",
+              "tools_triggered": "make_icon_set",
+              "expected_behavior": "The assistant draws four clearly different SVG designs and sends them in one make_icon_set call (the icons list). One card shows all four side by side at 64, 32 and 16 px on light and dark; 'Compare at full size' shows each design's full review sheet. The reviewer ticks one design and clicks 'Download selected (1)', which gives a ZIP with the full icon set for that design."
+            }
+          ],
+          "negative": [
+            {
+              "description": "General illustration, not an app icon",
+              "prompt": "Draw me a picture of a cat sitting on a windowsill."
+            },
+            {
+              "description": "Unrelated file conversion",
+              "prompt": "Convert this PDF to a Word document."
+            },
+            {
+              "description": "Question about icon libraries",
+              "prompt": "Which icon font should I use in my React app?"
+            }
+          ]
+        },
+        "commerce": false,
+        "commerce_description": "Icon Creator is free. It does not sell products or process payments."
+      },
+      "publication": {
+        "release_notes": "Icon Creator for ChatGPT: describe your app or pick your own pictures, check the icon at every size in the card, and download complete icon sets for Windows, macOS, Linux and the web as one ZIP. Your pictures stay on your device."
+      }
+    }
+  }
 }

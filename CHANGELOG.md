@@ -22,3 +22,12 @@ First release for ChatGPT and Codex.
   browser; `make_icon_sets_from_pictures` opens a card where the user picks up to 20 pictures on their device and gets
   one set per picture. The user's pictures never reach the server; the finished ZIP is made in the browser.
 - Added TERMS.md.
+
+## [2.1.1]
+
+- Review information for the plugin directory (test cases and release notes) in the manifest.
+
+## [2.1.2]
+
+- New plugin icon. In ChatGPT, several icon designs can now be sent in one call and compared in one card
+  (up to 12), with the full set for the ones you pick.
