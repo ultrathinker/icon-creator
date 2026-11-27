@@ -79,7 +79,8 @@
           ]
         },
         "commerce": false,
-        "commerce_description": "Icon Creator is free. It does not sell products or process payments."
+        "commerce_description": "Icon Creator is free. It does not sell products or process payments.",
+        "demo_recording_url": "https://icon-creator.appshub.net/review/icon-creator-demo.mp4"
       },
       "publication": {
         "release_notes": "Icon Creator for ChatGPT: describe your app or pick your own pictures, check the icon at every size in the card, and download complete icon sets for Windows, macOS, Linux and the web as one ZIP. Your pictures stay on your device."
