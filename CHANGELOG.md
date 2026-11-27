@@ -2,6 +2,11 @@
 
 All notable changes to this project are documented here. The project uses Semantic Versioning.
 
+## [2.0.1]
+
+### Changed
+- A new plugin icon: a grid of app tiles with a plus.
+
 ## [2.0.0]
 
 ### Changed
